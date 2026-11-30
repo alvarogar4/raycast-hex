@@ -19,10 +19,12 @@ import { runShortcut } from "../src/no-view";
 import StartMeeting from "../src/start-meeting";
 import StopMeeting from "../src/stop-meeting";
 import Meetings from "../src/meetings";
+import { OpenPaneAction } from "../src/open-pane-action";
 
 const ui = vi.hoisted(() => ({
   environment: { commandMode: "no-view" },
   LaunchType: { UserInitiated: "userInitiated" },
+  PopToRootType: { Suspended: "suspended" },
   Icon: { Stop: "stop", Window: "window", Microphone: "mic" },
   List: Object.assign(() => null, { EmptyView: "empty", Section: "section" }),
   ActionPanel: "actions",
@@ -122,13 +124,35 @@ it.each([
   ],
   [["meetings", "record"], []],
   [["meetings", "stop"], []],
-  ...["history", "meetings"].map((pane) => [
-    ["window", "show"],
-    ["--", pane],
-  ]),
 ])("sends a single JSON control invocation for %j %j", async (command, args) => {
   fixture(echoDone);
   expect(JSON.parse((await control(command, args)).message)).toEqual([...command, "--json", ...args]);
+});
+
+it.each(["history", "meetings"] as const)("opens %s only after Raycast finishes closing", async (pane) => {
+  const closed = vi.fn();
+  ui.closeMainWindow.mockImplementationOnce(async () => {
+    await Promise.resolve();
+    closed();
+  });
+  const expected = ["window", "show", "--json", "--", pane];
+  fixture(`require("node:assert/strict").deepEqual(process.argv.slice(2), ${JSON.stringify(expected)}); ${echoDone}`);
+  await OpenPaneAction({ pane }).props.onAction();
+  expect(ui.closeMainWindow).toHaveBeenCalledExactlyOnceWith({ popToRootType: ui.PopToRootType.Suspended });
+  expect(closed).toHaveBeenCalledBefore(ui.getPreferenceValues);
+  expect(ui.getPreferenceValues).toHaveBeenCalledOnce();
+  expect(ui.showToast).not.toHaveBeenCalled();
+  expect(ui.showHUD).not.toHaveBeenCalled();
+});
+
+it("offers to start a stopped Hex after dismissing Raycast to open Meetings", async () => {
+  fixture("process.exit(3)");
+  ui.confirmAlert.mockResolvedValueOnce(false);
+  await OpenPaneAction({ pane: "meetings" }).props.onAction();
+  expect(ui.confirmAlert).toHaveBeenCalledExactlyOnceWith({
+    title: "Hex isn't running",
+    primaryAction: { title: "Start Hex" },
+  });
 });
 
 it.each([
