@@ -4,7 +4,7 @@ Find a past dictation in Raycast and press **Return** to copy its final text to 
 
 ## Load it locally
 
-With Hex 3.5.0, Raycast, and Node.js 24 installed, run the following.
+With Hex 3.8.1, Raycast, and Node.js 24 installed, run the following.
 
 ```sh
 git clone https://github.com/alvarogar4/raycast-hex.git
@@ -55,7 +55,7 @@ Use the date dropdown for Today, Last 3 Days, Last 7 Days, or All Dates. **⇧�
 
 ### Moving a quick transcript to Trash
 
-Quit Hex, open **Search History**, select a dictation, and press **⌃K** directly from the list. In the Action Panel, **Move Transcript to Trash** has its own section and shortcut. Check the ID, text, and recording time, then confirm **Move to Trash**. The action supports Hex 3.4.0 and 3.5.0 and takes Hex’s history lock before changing the shared file. You can turn it off in the command preferences.
+Quit Hex, open **Search History**, select a dictation, and press **⌃K** directly from the list. In the Action Panel, **Move Transcript to Trash** has its own section and shortcut. Check the ID, text, and recording time, then confirm **Move to Trash**. The action supports Hex 3.4.0, 3.5.0, and 3.8.1 and takes Hex’s history lock before changing the shared file. You can turn it off in the command preferences.
 
 In Finder’s Trash, the **Hex Transcript** folder for the selected ID contains `transcript.txt`, the full `entry.json` including previous versions, and any saved `recording.wav`. Drag these files out of Trash to recover them. If saving the change to Hex History fails, the original stays in History. A retry checks the archived text, metadata, and recording before reusing that folder. If Raycast stops during the initial copy, Finder’s Trash may also contain a folder marked `(incomplete)` with the files copied so far.
 

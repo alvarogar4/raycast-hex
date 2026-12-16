@@ -8,8 +8,10 @@ export class HexStopped extends Error {
   }
 }
 
+export const CONTROL_VERSION = z.literal([4, 6]);
+
 const refused = z.object({
-  version: z.literal(4),
+  version: CONTROL_VERSION,
   status: z.literal("error"),
   message: z.string(),
 });

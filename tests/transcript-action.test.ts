@@ -63,6 +63,7 @@ it.each([true, false])("releases the lock when move success is %s", async (succe
 it.each([
   ["hex 3.4.0", true],
   ["hex 3.5.0", true],
+  ["hex 3.8.1", true],
   ["hex 3.6.0", false],
 ] as const)("checks the storage format for %s", async (version, supported) => {
   setup();

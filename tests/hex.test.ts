@@ -44,7 +44,7 @@ function fixture(script: string) {
   return path;
 }
 const echoDone =
-  'process.stdout.write(JSON.stringify({version:4,status:"done",changed:true,message:JSON.stringify(process.argv.slice(2))}))';
+  'process.stdout.write(JSON.stringify({version:6,status:"done",changed:true,message:JSON.stringify(process.argv.slice(2))}))';
 
 it("passes private search and filter values as literal arguments and preserves entry text", async () => {
   const query = '--raw "two words"; $5';
@@ -110,6 +110,11 @@ it.each([
   expect(ui.showHUD).toHaveBeenLastCalledWith(JSON.stringify([...command, "--json"]));
 });
 
+it.each([5, 99])("rejects an unsupported control version %i", async (version) => {
+  fixture(emit({ version, status: "done", message: "Recording", changed: true }));
+  await expect(control(["meetings", "record"])).rejects.toThrow("Unexpected Hex JSON reply");
+});
+
 it("dismisses discard before opening the CLI", async () => {
   ui.confirmAlert.mockResolvedValue(false);
   ui.getPreferenceValues.mockClear();
@@ -133,6 +138,7 @@ it("offers Start Hex after exit 3 and never replays the failed shortcut", async 
 it.each([
   [0, "not-json", "Unexpected Hex JSON reply"],
   [0, '{"version":99}', "Unexpected Hex JSON reply"],
+  [1, '{"version":6,"status":"error","message":"Meetings are off"}', "Meetings are off"],
   [1, "", "Hex could not complete"],
   [2, "", "Hex rejected the command arguments"],
   [1, '{"version":4,"status":"error","message":"Meetings are off"}', "Meetings are off"],
@@ -199,7 +205,7 @@ it("stops before cancellation if another model starts preparing during confirmat
   expect(ui.showToast).toHaveBeenLastCalledWith({ title: expect.stringContaining("changed") });
 });
 it("preserves an asynchronous download failure in status", async () => {
-  fixture(emit(statusReply(null, "Download interrupted")));
+  fixture(emit({ ...statusReply(null, "Download interrupted"), version: 6 }));
   expect((await readStatus()).model.error).toBe("Download interrupted");
 });
 it("parses populated meeting metadata without accessing a transcript", async () => {

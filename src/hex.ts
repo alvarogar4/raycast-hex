@@ -1,16 +1,15 @@
 import { getPreferenceValues } from "@raycast/api";
 import { z } from "zod";
-import { executeHex } from "./cli";
+import { CONTROL_VERSION, executeHex } from "./cli";
 
 function hex<T>(args: string[], schema: z.ZodType<T>, signal?: AbortSignal, env?: NodeJS.ProcessEnv) {
   const { hexPath } = getPreferenceValues<{ hexPath: string }>();
   return executeHex(hexPath || "/Applications/Hex.app/Contents/MacOS/hex", args, schema, signal, env);
 }
 
-const v4 = z.literal(4);
 const v1 = z.literal(1);
 const done = z.object({
-  version: v4,
+  version: CONTROL_VERSION,
   status: z.literal("done"),
   message: z.string(),
   changed: z.boolean(),
@@ -54,7 +53,7 @@ export async function readApps() {
 }
 
 const statusReply = z.object({
-  version: v4,
+  version: CONTROL_VERSION,
   status: z.literal("status"),
   capture: z.object({
     state: z.string(),
@@ -92,7 +91,7 @@ export async function readModels() {
     hex(
       ["model", "list", "--json"],
       z.object({
-        version: v4,
+        version: CONTROL_VERSION,
         status: z.literal("models"),
         models: z.array(model),
       }),
@@ -106,7 +105,7 @@ export function readVocabulary() {
   return hex(
     ["vocabulary", "list", "--json"],
     z.object({
-      version: v4,
+      version: CONTROL_VERSION,
       status: z.literal("vocabulary"),
       entries: z.array(
         z.object({
@@ -129,7 +128,7 @@ const setting = z.object({
 });
 export type Setting = z.infer<typeof setting>;
 const settingsReply = z.object({
-  version: v4,
+  version: CONTROL_VERSION,
   status: z.literal("settings"),
   settings: z.array(setting),
 });

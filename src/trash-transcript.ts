@@ -24,8 +24,8 @@ export async function trashTranscript(entry: HistoryEntry): Promise<boolean> {
     const path = await realpath(hexPath || installed);
     if (path !== (await realpath(installed))) throw new Error("Transcript Trash requires the installed Hex.app CLI.");
     const { stdout } = await promisify(execFile)(path, ["--version"]);
-    if (!["hex 3.4.0", "hex 3.5.0"].includes(stdout.trim()))
-      throw new Error("Transcript Trash supports Hex 3.4.0 and 3.5.0. Use Open in Hex for this version.");
+    if (!["hex 3.4.0", "hex 3.5.0", "hex 3.8.1"].includes(stdout.trim()))
+      throw new Error("Transcript Trash supports Hex 3.4.0, 3.5.0, and 3.8.1. Use Open in Hex for this version.");
     const support = process.env.HEX_APPLICATION_SUPPORT_DIR ?? join(homedir(), "Library/Application Support/hex");
     if (!isAbsolute(support)) throw new Error("Hex's history folder must be an absolute path.");
     const root = await realpath(support);
